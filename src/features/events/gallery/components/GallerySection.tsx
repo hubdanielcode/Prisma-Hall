@@ -15,7 +15,7 @@ import type { GalleryPictureProps } from "../types/galleryPicture";
 const GallerySection = () => {
   /* - Puxando do context - */
 
-  const { pictures, isLoading, error, likePictureMutation } = useGallery();
+  const { pictures, isLoading, error, likePictureMutation, isLikingPicture } = useGallery();
   const { isAuthenticated, user } = useAuthenticationContext();
 
   /* - Estados de categoria - */
@@ -182,7 +182,8 @@ const GallerySection = () => {
                 </div>
 
                 <button
-                  className="flex justify-center items-center border border-[#B8860B60] px-4 py-2 rounded-lg ml-auto cursor-pointer"
+                  className="flex justify-center items-center border border-[#B8860B60] px-4 py-2 rounded-lg ml-auto cursor-pointer shrink-0 disabled:opacity-60"
+                  disabled={isLikingPicture}
                   onClick={() => handleLikePicture(photo.id)}
                 >
                   {photo.likedByMe ? (

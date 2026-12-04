@@ -9,6 +9,7 @@ import {
 } from "@/actions";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { GalleryPictureProps } from "../types/galleryPicture";
 
 const useGallery = () => {
   const queryClient = useQueryClient();
@@ -23,14 +24,44 @@ const useGallery = () => {
 
   /* - Mutations - */
 
-  // 1. LikePictureMutation
+  // 1. LikePictureMutation (com atualização otimista instantânea para não parecer travado durante o roundtrip na Vercel)
 
-  const { mutateAsync: likePictureMutation } = useMutation({
-    mutationFn: likeEventPictureAction,
-    onSuccess: async (likePictureMutationResult) => {
-      if (likePictureMutationResult) {
-        queryClient.invalidateQueries({ queryKey: ["gallery"] });
+  const { mutateAsync: likePictureMutation, isPending: isLikingPicture } = useMutation({
+    mutationFn: (pictureId: string) => likeEventPictureAction(pictureId),
+    onMutate: async (pictureId: string) => {
+      await queryClient.cancelQueries({ queryKey: ["gallery"] });
+      const previousPictures = queryClient.getQueryData<GalleryPictureProps[]>(["gallery"]);
+
+      queryClient.setQueryData<GalleryPictureProps[]>(["gallery"], (current) =>
+        (current ?? []).map((picture) => {
+          if (picture.id !== pictureId) {
+            return picture;
+          }
+
+          const nextLiked = !picture.likedByMe;
+
+          return {
+            ...picture,
+            likedByMe: nextLiked,
+            likes: Math.max(0, picture.likes + (nextLiked ? 1 : -1)),
+          };
+        }),
+      );
+
+      return { previousPictures };
+    },
+    onError: (_error, _pictureId, context) => {
+      if (context?.previousPictures) {
+        queryClient.setQueryData(["gallery"], context.previousPictures);
       }
+    },
+    onSuccess: async (likePictureMutationResult, _pictureId, context) => {
+      if (!likePictureMutationResult && context?.previousPictures) {
+        queryClient.setQueryData(["gallery"], context.previousPictures);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["gallery"] });
     },
   });
 
@@ -77,6 +108,7 @@ const useGallery = () => {
     /* - Mutations - */
 
     likePictureMutation,
+    isLikingPicture,
     createPictureMutation,
     editPictureMutation,
     deletePictureMutation,
