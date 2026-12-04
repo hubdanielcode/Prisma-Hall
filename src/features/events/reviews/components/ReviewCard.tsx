@@ -10,10 +10,11 @@ import { type ReviewWithDetails } from "../types/reviews";
 interface ReviewCardProps {
   review: ReviewWithDetails;
   index: number;
+  headerAction?: ReactNode;
   footer?: ReactNode;
 }
 
-const ReviewCard = ({ review, index, footer }: ReviewCardProps) => {
+const ReviewCard = ({ review, index, headerAction, footer }: ReviewCardProps) => {
   /* - Definições - */
 
   const reviewNameMask = (name?: string | null) => {
@@ -32,12 +33,16 @@ const ReviewCard = ({ review, index, footer }: ReviewCardProps) => {
 
   return (
     <motion.div
-      className="flex flex-col justify-center items-center w-90 p-6 border border-[#B8860B] hover:border-[#DDAE56] rounded-lg hover:shadow-md hover:shadow-[#DDAE56] bg-[#0A0A0A] hover:-translate-y-2.5 transition-transform duration-200"
+      className="relative flex flex-col justify-center items-center w-90 p-6 border border-[#B8860B] hover:border-[#DDAE56] rounded-lg hover:shadow-md hover:shadow-[#DDAE56] bg-[#0A0A0A] hover:-translate-y-2.5 transition-transform duration-200"
       initial={{ y: 20, opacity: 0 }}
       whileInView={{ y: 0, opacity: 1 }}
       viewport={{ once: true }}
       transition={{ delay: index * 0.1 }}
     >
+      {/* - Ação no canto superior direito (ex: moderação de admin) - */}
+
+      {headerAction && <div className="absolute top-3 right-3">{headerAction}</div>}
+
       <Quote className="h-8 w-8 text-[#3D2B0A] fill-[#B8860B]" />
 
       <div className="flex gap-2 p-6">

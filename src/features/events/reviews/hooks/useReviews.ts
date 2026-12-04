@@ -35,7 +35,7 @@ const useReviews = (currentPage: number, itemsPerPage: number, eventId?: string,
   // 1. PostReviewMutation
 
   const { mutateAsync: postReviewMutation } = useMutation({
-    mutationFn: postReviewAction,
+    mutationFn: (review: Parameters<typeof postReviewAction>[0]) => postReviewAction(review),
     onSuccess: async (postReviewMutationResult) => {
       if (postReviewMutationResult) {
         await queryClient.invalidateQueries({ queryKey: ["reviews"] });
@@ -46,7 +46,7 @@ const useReviews = (currentPage: number, itemsPerPage: number, eventId?: string,
   // 2. UpdateReviewMutation
 
   const { mutateAsync: updateReviewMutation } = useMutation({
-    mutationFn: updateReviewAction,
+    mutationFn: (review: Parameters<typeof updateReviewAction>[0]) => updateReviewAction(review),
     onSuccess: async (updateReviewMutationResult) => {
       if (updateReviewMutationResult && updateReviewMutationResult !== "edit_window_expired") {
         await invalidateReviewDependentQueries();
@@ -57,7 +57,7 @@ const useReviews = (currentPage: number, itemsPerPage: number, eventId?: string,
   // 3. DeleteReviewMutation
 
   const { mutateAsync: deleteReviewMutation } = useMutation({
-    mutationFn: deleteReviewAction,
+    mutationFn: (reviewId: string) => deleteReviewAction(reviewId),
     onSuccess: async (deleteReviewMutationResult) => {
       if (deleteReviewMutationResult) {
         await invalidateReviewDependentQueries();

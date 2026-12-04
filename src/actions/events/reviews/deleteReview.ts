@@ -20,15 +20,18 @@ const deleteReview = async (reviewId: string) => {
   try {
     const existingReview = await prisma.review.findUnique({ where: { id: parsedReviewId.data } });
 
-    if (!existingReview || existingReview.userId !== validSession.user.id) {
+    const isOwner = existingReview?.userId === validSession.user.id;
+    const isAdmin = validSession.user.role === "admin";
+
+    if (!existingReview || (!isOwner && !isAdmin)) {
       return false;
     }
 
     await prisma.review.delete({ where: { id: existingReview.id } });
 
-    /* - Excluir a avaliação pode fazer o usuário perder o selo de verificado - */
+    /* - Excluir a avaliação pode fazer o autor perder o selo de verificado - */
 
-    await recalculateUserBadges(validSession.user.id);
+    await recalculateUserBadges(existingReview.userId);
 
     /* - Excluir a avaliação muda a média do evento (sem avaliações, volta para 0) - */
 

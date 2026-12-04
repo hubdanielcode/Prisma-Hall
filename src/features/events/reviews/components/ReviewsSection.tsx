@@ -1,14 +1,16 @@
 "use client";
 
-import { motion } from "motion/react";
 import { CreateReviewModal } from "./CreateReviewModal";
-import { Quote, Star, Users } from "lucide-react";
+import { DeleteReviewModal } from "./DeleteReviewModal";
+import { motion } from "motion/react";
+import { Quote, Star, Trash2, Users } from "lucide-react";
 import { ReviewCard } from "./ReviewCard";
 import { useAuthenticationContext } from "@/features/authentication/hooks/useAuthenticationContext";
 import { useEvents } from "../../event/hooks/useEvents";
 import { useReviews } from "../hooks/useReviews";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import type { ReviewWithDetails } from "../types/reviews";
 
 const initialReviewsPerPage = 6;
 
@@ -23,15 +25,18 @@ const ReviewsSection = () => {
 
   const { reviews, total, isLoading, error, averageRating } = useReviews(1, showMore ? maxReviewsPerPage : initialReviewsPerPage);
   const { events } = useEvents();
-  const { isAuthenticated } = useAuthenticationContext();
+  const { isAuthenticated, user } = useAuthenticationContext();
 
-  /* - Estados do modal - */
+  /* - Estados dos modais - */
 
   const [isCreateReviewModalOpen, setIsCreateReviewModalOpen] = useState<boolean>(false);
+  const [reviewBeingDeleted, setReviewBeingDeleted] = useState<ReviewWithDetails | null>(null);
 
   /* - Definições - */
 
   const router = useRouter();
+
+  const isAdmin = user?.role === "admin";
 
   const reviewBadges = [
     { label: "Avaliação Média", value: averageRating.toFixed(1), icon: Star },
@@ -145,6 +150,20 @@ const ReviewsSection = () => {
               key={review.id}
               review={review}
               index={index}
+              headerAction={
+                isAdmin ? (
+                  <motion.button
+                    type="button"
+                    aria-label="Excluir avaliação"
+                    className="flex justify-center items-center h-9 w-9 bg-black/70 border border-[#DF1212] rounded-lg cursor-pointer"
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setReviewBeingDeleted(review)}
+                  >
+                    <Trash2 className="h-4 w-4 text-[#FF9595]" />
+                  </motion.button>
+                ) : undefined
+              }
             />
           ))}
         </div>
@@ -167,6 +186,16 @@ const ReviewsSection = () => {
           <span>{showMore ? "Mostrar Menos" : "Ver Todas as Avaliações"}</span>
         </motion.button>
       </div>
+      {/* - Modal de exclusão de avaliações (somente admin) - */}
+
+      {isAdmin && reviewBeingDeleted && (
+        <DeleteReviewModal
+          key={reviewBeingDeleted.id}
+          isOpen={true}
+          onClose={() => setReviewBeingDeleted(null)}
+          review={reviewBeingDeleted}
+        />
+      )}
     </div>
   );
 };

@@ -117,6 +117,21 @@ test("should recalculate the badges of the user and the rating of the event afte
   expect(mockDelete.mock.invocationCallOrder[0]).toBeLessThan(mockRecalculateEventRating.mock.invocationCallOrder[0]);
 });
 
+test("should allow an admin to delete another user's review and recalculate the author's badges", async () => {
+  mockValidateSession.mockResolvedValue({
+    ...buildValidSession(),
+    user: { id: "admin 1", name: "Admin", email: "admin@gmail.com", role: "admin" },
+  });
+  mockFindUnique.mockResolvedValue(buildDatabaseReview({ userId: "user 2" }));
+
+  const result = await deleteReview(reviewId);
+
+  expect(result).toBe(true);
+  expect(mockDelete).toHaveBeenCalledWith({ where: { id: reviewId } });
+  expect(mockRecalculateUserBadges).toHaveBeenCalledWith("user 2");
+  expect(mockRecalculateEventRating).toHaveBeenCalledWith("event 1");
+});
+
 /* - Testando as falhas - */
 
 test.each([
