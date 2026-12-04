@@ -42,7 +42,7 @@ const useSession = () => {
     error,
   } = useQuery({
     queryKey: [isAdminArea ? sessionQueryKey.admin : sessionQueryKey.protected],
-    queryFn: validateSession,
+    queryFn: () => validateSession(),
     refetchOnWindowFocus: false,
     staleTime: isAdminArea ? sessionStaleTime.admin : sessionStaleTime.protected,
   });

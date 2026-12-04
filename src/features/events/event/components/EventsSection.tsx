@@ -75,9 +75,18 @@ const EventsSection = () => {
         {/* - Cards dos eventos - */}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-          {(events ?? [])
-            .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
-            .slice(0, showAll ? (events ?? []).length : 6)
+          {(() => {
+            const upcomingEvents = [...(events ?? [])]
+              .filter((event) => event.status === "soon")
+              .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
+
+            const displayEvents =
+              upcomingEvents.length > 0
+                ? upcomingEvents
+                : [...(events ?? [])].sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime());
+
+            return displayEvents.slice(0, showAll ? displayEvents.length : 6);
+          })()
             .map((event, index) => (
               <EventCard
                 key={event.id}

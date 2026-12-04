@@ -15,7 +15,7 @@ const useFavoriteEvents = () => {
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["favorite-events"],
-    queryFn: getFavoriteEvents,
+    queryFn: () => getFavoriteEvents(),
     enabled: isAuthenticated,
   });
 

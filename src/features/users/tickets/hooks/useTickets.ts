@@ -17,7 +17,7 @@ const useTickets = () => {
     error,
   } = useQuery({
     queryKey: ["tickets"],
-    queryFn: getMyTickets,
+    queryFn: () => getMyTickets(),
     enabled: isAuthenticated,
   });
 

@@ -23,7 +23,7 @@ const useEvents = () => {
 
   /* - Query de leitura - */
 
-  const { data: events, isLoading, error } = useQuery({ queryKey: ["events"], queryFn: getAllEvents });
+  const { data: events, isLoading, error } = useQuery({ queryKey: ["events"], queryFn: () => getAllEvents() });
 
   /* - Mutations - */
 

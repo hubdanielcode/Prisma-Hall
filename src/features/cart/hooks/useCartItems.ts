@@ -26,7 +26,7 @@ const useCartItems = () => {
     error,
   } = useQuery({
     queryKey: ["cartItems"],
-    queryFn: getCartItems,
+    queryFn: () => getCartItems(),
     enabled: isAuthenticated,
   });
 

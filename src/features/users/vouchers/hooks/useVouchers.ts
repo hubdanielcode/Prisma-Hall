@@ -17,7 +17,7 @@ const useVouchers = () => {
     error,
   } = useQuery({
     queryKey: ["vouchers"],
-    queryFn: getMyVouchers,
+    queryFn: () => getMyVouchers(),
     enabled: isAuthenticated,
   });
 

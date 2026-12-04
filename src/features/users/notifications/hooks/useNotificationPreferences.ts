@@ -15,7 +15,7 @@ const useNotificationPreferences = () => {
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["notificationPreferences"],
-    queryFn: getNotificationPreferences,
+    queryFn: () => getNotificationPreferences(),
     enabled: isAuthenticated,
     staleTime: 60 * 10 * 1000,
     refetchOnWindowFocus: false,

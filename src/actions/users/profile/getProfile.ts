@@ -19,9 +19,9 @@ const getProfile = async (): Promise<ProfileProps | false> => {
         name: true,
         profilePicture: true,
         role: true,
-        verifiedBadge: true,
-        oldUser: true,
-        frequentUser: true,
+        verifiedUserBadge: true,
+        oldUserBadge: true,
+        frequentUserBadge: true,
         createdAt: true,
         validatedAt: true,
         updatedAt: true,
@@ -48,7 +48,19 @@ const getProfile = async (): Promise<ProfileProps | false> => {
       },
     });
 
-    return { ...userData, ...profileData };
+    return {
+      id: userData.id,
+      name: userData.name,
+      profilePicture: userData.profilePicture,
+      role: userData.role,
+      verifiedBadge: userData.verifiedUserBadge,
+      oldUser: userData.oldUserBadge,
+      frequentUser: userData.frequentUserBadge,
+      createdAt: userData.createdAt,
+      validatedAt: userData.validatedAt,
+      updatedAt: userData.updatedAt,
+      ...profileData,
+    };
   } catch {
     return false;
   }

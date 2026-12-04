@@ -13,7 +13,7 @@ const useNewsletter = () => {
 
   /* - Query de leitura - */
 
-  const { data: isSubscribed, isLoading, error } = useQuery({ queryKey: ["newsletter"], queryFn: getMySubscription, enabled: isAuthenticated });
+  const { data: isSubscribed, isLoading, error } = useQuery({ queryKey: ["newsletter"], queryFn: () => getMySubscription(), enabled: isAuthenticated });
 
   /* - Mutations - */
 

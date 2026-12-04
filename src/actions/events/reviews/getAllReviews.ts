@@ -36,7 +36,7 @@ const getAllReviews = async (allReviews: z.infer<typeof getAllReviewsSchema>) =>
       where,
       include: {
         event: { select: { title: true } },
-        user: { select: { name: true, profilePicture: true, verifiedBadge: true } },
+        user: { select: { name: true, profilePicture: true, verifiedUserBadge: true } },
       },
       orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       skip: (currentPage - 1) * itemsPerPage,
@@ -55,7 +55,7 @@ const getAllReviews = async (allReviews: z.infer<typeof getAllReviewsSchema>) =>
         eventName: review.event.title,
         userName: review.user.name,
         userPhoto: review.user.profilePicture,
-        verifiedBadge: review.user.verifiedBadge,
+        verifiedBadge: review.user.verifiedUserBadge,
 
         createdAt: review.createdAt.toISOString(),
         updatedAt: review.updatedAt.toISOString(),

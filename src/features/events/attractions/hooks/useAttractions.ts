@@ -20,7 +20,7 @@ const useAttractions = () => {
 
   /* - Query de leitura - */
 
-  const { data: attractions, isLoading, error } = useQuery({ queryKey: ["attractions"], queryFn: getAllAttractions });
+  const { data: attractions, isLoading, error } = useQuery({ queryKey: ["attractions"], queryFn: () => getAllAttractions() });
 
   /* - Mutations - */
 

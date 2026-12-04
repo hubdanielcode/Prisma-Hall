@@ -32,7 +32,7 @@ const useProfile = () => {
     error,
   } = useQuery({
     queryKey: ["profile"],
-    queryFn: getProfile,
+    queryFn: () => getProfile(),
     staleTime: 60 * 10 * 1000,
     refetchOnWindowFocus: false,
   });

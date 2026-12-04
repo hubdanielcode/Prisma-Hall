@@ -49,7 +49,7 @@ const postReview = async (review: z.infer<typeof createReviewSchema>) => {
       },
       include: {
         event: { select: { title: true } },
-        user: { select: { name: true, profilePicture: true, verifiedBadge: true } },
+        user: { select: { name: true, profilePicture: true, verifiedUserBadge: true } },
       },
     });
 
@@ -70,7 +70,7 @@ const postReview = async (review: z.infer<typeof createReviewSchema>) => {
       eventName: newReview.event.title,
       userName: newReview.user.name,
       userPhoto: newReview.user.profilePicture,
-      verifiedBadge: recalculatedBadges ? recalculatedBadges.verifiedBadge : newReview.user.verifiedBadge,
+      verifiedBadge: recalculatedBadges ? recalculatedBadges.verifiedBadge : newReview.user.verifiedUserBadge,
 
       createdAt: newReview.createdAt.toISOString(),
       updatedAt: newReview.updatedAt.toISOString(),

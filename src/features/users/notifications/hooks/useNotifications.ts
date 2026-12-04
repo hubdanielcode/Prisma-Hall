@@ -19,7 +19,7 @@ const useNotifications = () => {
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["notifications"],
-    queryFn: getMyNotifications,
+    queryFn: () => getMyNotifications(),
     enabled: isAuthenticated,
     refetchInterval: 60 * 1000,
   });

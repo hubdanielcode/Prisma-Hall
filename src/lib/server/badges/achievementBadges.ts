@@ -86,7 +86,14 @@ const recalculateUserBadges = async (userId: string) => {
       oldUser: getOldUserBadge(existingUser.createdAt),
     };
 
-    await prisma.user.update({ where: { id: userId }, data: userBadges });
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        verifiedUserBadge: userBadges.verifiedBadge,
+        frequentUserBadge: userBadges.frequentUser,
+        oldUserBadge: userBadges.oldUser,
+      },
+    });
 
     return userBadges;
   } catch {
@@ -102,7 +109,7 @@ const recalculateOldUserBadges = async () => {
 
     const existingUsers = await prisma.user.findMany({
       where: { email: { not: { endsWith: "@prismahall.invalid" } } },
-      select: { id: true, createdAt: true, oldUser: true },
+      select: { id: true, createdAt: true, oldUserBadge: true },
     });
 
     // 2. Separa por tier só quem mudou, assim o banco não escreve em quem já está certo
@@ -114,7 +121,7 @@ const recalculateOldUserBadges = async () => {
     for (const existingUser of existingUsers) {
       const oldUserBadge = getOldUserBadge(existingUser.createdAt, today);
 
-      if (oldUserBadge !== existingUser.oldUser) {
+      if (oldUserBadge !== existingUser.oldUserBadge) {
         userIdsByLevel[oldUserBadge].push(existingUser.id);
       }
     }
@@ -124,7 +131,7 @@ const recalculateOldUserBadges = async () => {
     const levelsToUpdate = (Object.keys(userIdsByLevel) as UserBadgeLevel[]).filter((level) => userIdsByLevel[level].length > 0);
 
     await prisma.$transaction(
-      levelsToUpdate.map((level) => prisma.user.updateMany({ where: { id: { in: userIdsByLevel[level] } }, data: { oldUser: level } })),
+      levelsToUpdate.map((level) => prisma.user.updateMany({ where: { id: { in: userIdsByLevel[level] } }, data: { oldUserBadge: level } })),
     );
 
     return true;

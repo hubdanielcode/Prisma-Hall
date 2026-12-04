@@ -22,7 +22,16 @@ const sendValidationEmail = async ({ userId, name, email, validationBrowserHash 
     data: { validationToken, validationTokenExpiresAt, validationBrowserHash: validationBrowserHash ?? null },
   });
 
-  const validationLink = `${process.env.NEXT_PUBLIC_APP_URL}/validar-conta?token=${validationToken}`;
+  const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() ?? "";
+  const productionFallbackUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "https://prisma-hall-app.vercel.app";
+  const resolvedAppUrl =
+    process.env.VERCEL === "1" && (!configuredAppUrl || configuredAppUrl.includes("localhost"))
+      ? productionFallbackUrl
+      : configuredAppUrl || productionFallbackUrl;
+
+  const validationLink = `${resolvedAppUrl.replace(/\/+$/, "")}/validar-conta?token=${validationToken}`;
 
   const { error } = await getResend().emails.send({
     from: process.env.EMAIL_FROM ?? "Prisma Hall <onboarding@resend.dev>",

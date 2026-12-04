@@ -4,7 +4,10 @@ const nextConfig: NextConfig = {
   /* config options here */
 
   images: {
-    domains: ["images.unsplash.com", "eg0sg3hfmgd6c6ez.public.blob.vercel-storage.com"],
+    remotePatterns: [
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
+    ],
   },
 
   serverExternalPackages: ["pg"],

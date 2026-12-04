@@ -40,7 +40,7 @@ const updateReview = async (review: z.infer<typeof updateReviewSchema>) => {
       },
       include: {
         event: { select: { title: true } },
-        user: { select: { name: true, profilePicture: true, verifiedBadge: true } },
+        user: { select: { name: true, profilePicture: true, verifiedUserBadge: true } },
       },
     });
 
@@ -61,7 +61,7 @@ const updateReview = async (review: z.infer<typeof updateReviewSchema>) => {
       eventName: editedReview.event.title,
       userName: editedReview.user.name,
       userPhoto: editedReview.user.profilePicture,
-      verifiedBadge: recalculatedBadges ? recalculatedBadges.verifiedBadge : editedReview.user.verifiedBadge,
+      verifiedBadge: recalculatedBadges ? recalculatedBadges.verifiedBadge : editedReview.user.verifiedUserBadge,
 
       createdAt: editedReview.createdAt.toISOString(),
       updatedAt: editedReview.updatedAt.toISOString(),

@@ -15,7 +15,7 @@ const useGallery = () => {
 
   /* - Query de leitura - */
 
-  const { data, isLoading, error } = useQuery({ queryKey: ["gallery"], queryFn: getEventPictures });
+  const { data, isLoading, error } = useQuery({ queryKey: ["gallery"], queryFn: () => getEventPictures() });
 
   /* - Definições - */
 
